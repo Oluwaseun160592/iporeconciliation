@@ -3,22 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dangote IPO - Pending Allotment Tracker</title>
+    <title>Dangote IPO - Pending Allotment Name Spooler</title>
     <!-- SheetJS for Excel Reading and Writing -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-dark: #070a12;
-            --bg-card: rgba(16, 22, 36, 0.85);
+            --bg-card: rgba(16, 22, 36, 0.9);
             --bg-card-border: rgba(255, 255, 255, 0.12);
             --neon-emerald: #00ff88;
             --neon-cyan: #00e5ff;
             --neon-rose: #ff0055;
             --neon-amber: #ffb703;
             --neon-purple: #c084fc;
-            --neon-gradient: linear-gradient(135deg, #ff0055 0%, #ff5400 50%, #ffb703 100%);
-            --cool-gradient: linear-gradient(135deg, #00ff88 0%, #00e5ff 100%);
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -37,18 +35,17 @@
             display: flex;
             flex-direction: column;
             background-image: 
-                radial-gradient(circle at 10% 15%, rgba(255, 0, 85, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 90% 20%, rgba(0, 229, 255, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 10% 15%, rgba(255, 0, 85, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 90% 20%, rgba(0, 229, 255, 0.16) 0%, transparent 45%),
                 radial-gradient(circle at 50% 90%, rgba(255, 183, 3, 0.12) 0%, transparent 50%);
             background-attachment: fixed;
         }
 
-        /* Top Header */
         header {
-            padding: 26px 24px;
-            background: rgba(7, 10, 18, 0.88);
+            padding: 24px 24px;
+            background: rgba(7, 10, 18, 0.92);
             backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 0, 85, 0.25);
+            border-bottom: 1px solid rgba(255, 0, 85, 0.3);
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.7);
         }
 
@@ -67,7 +64,7 @@
             align-items: center;
             gap: 8px;
             padding: 5px 12px;
-            background: rgba(255, 0, 85, 0.12);
+            background: rgba(255, 0, 85, 0.15);
             border: 1px solid rgba(255, 0, 85, 0.4);
             border-radius: 9999px;
             font-size: 11px;
@@ -75,7 +72,7 @@
             color: var(--neon-rose);
             letter-spacing: 1px;
             text-transform: uppercase;
-            box-shadow: 0 0 15px rgba(255, 0, 85, 0.2);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.25);
             margin-bottom: 6px;
         }
 
@@ -93,9 +90,9 @@
         }
 
         h1.title-glow {
-            font-size: 28px;
+            font-size: 27px;
             font-weight: 800;
-            background: linear-gradient(135deg, #ffffff 0%, #ff5400 50%, #ff0055 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #ff5400 45%, #ff0055 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-shadow: 0 0 35px rgba(255, 0, 85, 0.35);
@@ -111,7 +108,7 @@
             max-width: 1400px;
             width: 100%;
             margin: 0 auto;
-            padding: 28px 20px;
+            padding: 24px 20px;
             flex: 1;
         }
 
@@ -120,7 +117,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
             gap: 22px;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
 
         .glass-card {
@@ -128,26 +125,20 @@
             border: 1px solid var(--bg-card-border);
             border-radius: 18px;
             backdrop-filter: blur(20px);
-            padding: 24px;
+            padding: 22px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-            transition: all 0.25s ease;
             position: relative;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 45px rgba(0, 0, 0, 0.6);
         }
 
         .card-header-styled {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .card-title-text {
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 700;
             color: #fff;
             display: flex;
@@ -168,21 +159,18 @@
             background: rgba(255, 183, 3, 0.15);
             color: #ffbd00;
             border: 1px solid rgba(255, 183, 3, 0.4);
-            box-shadow: 0 0 12px rgba(255, 183, 3, 0.2);
         }
 
         .pill-cscs {
             background: rgba(0, 229, 255, 0.15);
             color: var(--neon-cyan);
             border: 1px solid rgba(0, 229, 255, 0.4);
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.2);
         }
 
-        /* Dropzone */
         .dropzone-box {
             border: 2px dashed rgba(255, 255, 255, 0.18);
             border-radius: 14px;
-            padding: 30px 18px;
+            padding: 28px 18px;
             text-align: center;
             cursor: pointer;
             position: relative;
@@ -207,8 +195,8 @@
         }
 
         .dz-icon-wrap {
-            font-size: 32px;
-            margin-bottom: 8px;
+            font-size: 30px;
+            margin-bottom: 6px;
         }
 
         .dz-text-main {
@@ -227,7 +215,7 @@
             margin-top: 14px;
             background: rgba(0, 255, 136, 0.1);
             border: 1px solid var(--neon-emerald);
-            padding: 10px 16px;
+            padding: 10px 14px;
             border-radius: 10px;
             display: none;
             align-items: center;
@@ -264,7 +252,7 @@
 
         select.custom-select {
             width: 100%;
-            padding: 10px 14px;
+            padding: 10px 12px;
             border-radius: 10px;
             background: #0d1322;
             border: 1px solid rgba(255, 255, 255, 0.18);
@@ -285,19 +273,19 @@
             border: 1px solid rgba(255, 0, 85, 0.3);
             border-radius: 18px;
             padding: 18px 24px;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 16px;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 85, 0.1);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
         }
 
         .name-match-settings {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
@@ -319,13 +307,12 @@
             font-weight: 700;
         }
 
-        /* High-energy Flashy Buttons */
         .btn-glow {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 12px 26px;
+            padding: 12px 24px;
             font-size: 13px;
             font-weight: 800;
             border-radius: 10px;
@@ -360,10 +347,6 @@
             border: 1px solid rgba(255, 255, 255, 0.15);
         }
 
-        .btn-glass:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
         .btn-excel-rose {
             background: linear-gradient(135deg, #ff0055, #c026d3);
             color: white;
@@ -381,13 +364,13 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
 
         .kpi-card {
             background: rgba(18, 24, 38, 0.9);
             border-radius: 16px;
-            padding: 20px;
+            padding: 18px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             cursor: pointer;
             transition: all 0.2s ease;
@@ -409,14 +392,9 @@
             box-shadow: 0 0 30px rgba(255, 0, 85, 0.2);
         }
         .kpi-card.c-target::after { background: var(--neon-rose); }
-
         .kpi-card.c-allotted::after { background: var(--neon-emerald); }
         .kpi-card.c-total-wl::after { background: var(--neon-amber); }
         .kpi-card.c-total-cscs::after { background: var(--neon-cyan); }
-
-        .kpi-card:hover {
-            transform: translateY(-3px);
-        }
 
         .kpi-card.active-card {
             box-shadow: 0 0 25px rgba(255, 0, 85, 0.4);
@@ -432,7 +410,7 @@
         }
 
         .kpi-num {
-            font-size: 34px;
+            font-size: 32px;
             font-weight: 800;
             font-family: 'JetBrains Mono', monospace;
             margin: 6px 0;
@@ -634,10 +612,10 @@
                 DANGOTE IPO AUDIT FILTER
             </div>
             <h1 class="title-glow">Pending Allotment Finder (Names on Whitelabel NOT on CSCS)</h1>
-            <p class="header-subtitle">Instantly isolates and extracts investor names that subscribed on Whitelabel but are yet to be allotted in CSCS</p>
+            <p class="header-subtitle">Checks every applicant name on the Whitelabel file against CSCS allotment and spools all unallotted names</p>
         </div>
-        <div style="font-size: 12px; color: var(--neon-amber); font-weight: 700; background: rgba(255, 183, 3, 0.1); border: 1px solid rgba(255, 183, 3, 0.3); padding: 8px 14px; border-radius: 8px;">
-            ⚠️ Focus: Unallotted Names Detection
+        <div style="font-size: 12px; color: var(--neon-rose); font-weight: 700; background: rgba(255, 0, 85, 0.12); border: 1px solid rgba(255, 0, 85, 0.4); padding: 8px 14px; border-radius: 8px;">
+            🎯 Target: Spool Unallotted Names
         </div>
     </div>
 </header>
@@ -649,16 +627,16 @@
         <div class="glass-card" id="card-wl">
             <div class="card-header-styled">
                 <div class="card-title-text">
-                    <span>1. Whitelabel Excel File</span>
+                    <span>1. Whitelabel Subscriptions Excel</span>
                 </div>
-                <span class="pill-badge pill-wl">Subscribed Investors</span>
+                <span class="pill-badge pill-wl">Applicants File</span>
             </div>
 
             <div class="dropzone-box" id="drop-wl">
                 <input type="file" id="file-wl" accept=".xlsx, .xls, .csv">
                 <div class="dz-icon-wrap" style="color: #ffb703;">📥</div>
                 <div class="dz-text-main">Click or Drop Whitelabel Excel/CSV</div>
-                <div class="dz-subtext">File containing all investors that subscribed</div>
+                <div class="dz-subtext">File containing all people that subscribed</div>
             </div>
 
             <div class="file-loaded-pill" id="status-wl">
@@ -670,7 +648,7 @@
                 <label class="field-label">Select Investor Name Column (Whitelabel)</label>
                 <select id="col-wl-name" class="custom-select"></select>
                 <div style="margin-top: 10px;">
-                    <label class="field-label" style="color: #94a3b8; font-weight: 500;">Optional: Units / Shares Column</label>
+                    <label class="field-label" style="color: #94a3b8; font-weight: 500;">Optional: Subscribed Units / Amount Column</label>
                     <select id="col-wl-units" class="custom-select"></select>
                 </div>
             </div>
@@ -680,16 +658,16 @@
         <div class="glass-card" id="card-cscs">
             <div class="card-header-styled">
                 <div class="card-title-text">
-                    <span>2. CSCS Allotment File</span>
+                    <span>2. CSCS Allotment Excel</span>
                 </div>
-                <span class="pill-badge pill-cscs">Allotted Master List</span>
+                <span class="pill-badge pill-cscs">CSCS Registry</span>
             </div>
 
             <div class="dropzone-box" id="drop-cscs">
                 <input type="file" id="file-cscs" accept=".xlsx, .xls, .csv">
                 <div class="dz-icon-wrap" style="color: #00e5ff;">📋</div>
                 <div class="dz-text-main">Click or Drop CSCS Excel/CSV</div>
-                <div class="dz-subtext">Official allotment list of investors who got shares</div>
+                <div class="dz-subtext">File containing all accounts that were allotted shares</div>
             </div>
 
             <div class="file-loaded-pill" id="status-cscs">
@@ -712,16 +690,20 @@
     <div class="action-banner">
         <div>
             <div style="font-size: 12px; font-weight: 800; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase;">
-                Name Comparison Intelligence:
+                Name Comparison Matching Strictness:
             </div>
             <div class="name-match-settings">
                 <label class="name-chip">
-                    <input type="radio" name="nameMode" value="smart" checked>
-                    <span>Smart Normalization (ignores punctuation, case & extra spaces)</span>
+                    <input type="radio" name="nameMode" value="smart-words" checked>
+                    <span>Smart Name Match (Handles Word-Order: "John Doe" = "Doe John", ignores MR/MRS/periods)</span>
                 </label>
                 <label class="name-chip">
-                    <input type="radio" name="nameMode" value="exact">
-                    <span>Strict Exact Match</span>
+                    <input type="radio" name="nameMode" value="normalized">
+                    <span>Cleaned Exact (Same word order, ignores punctuation & case)</span>
+                </label>
+                <label class="name-chip">
+                    <input type="radio" name="nameMode" value="strict">
+                    <span>Strict 100% Identical</span>
                 </label>
             </div>
         </div>
@@ -730,8 +712,8 @@
             <button class="btn-glow btn-glass" onclick="location.reload()">
                 🔄 Reset
             </button>
-            <button class="btn-glow btn-filter-action" id="btn-filter" onclick="filterUnallottedNames()" disabled>
-                🔍 Extract Names Yet To Be Allotted
+            <button class="btn-glow btn-filter-action" id="btn-filter" onclick="executeNameAudit()" disabled>
+                ⚡ Spool Unallotted Names
             </button>
         </div>
     </div>
@@ -739,15 +721,15 @@
     <!-- KPI Row -->
     <div class="kpi-row" id="kpi-section" style="display: none;">
         <div class="kpi-card c-target active-card" id="kpi-card-unallotted" onclick="switchTab('unallotted')">
-            <span class="kpi-label" style="color: var(--neon-rose);">YET TO BE ALLOTTED (IN WHITELABEL, NOT IN CSCS)</span>
+            <span class="kpi-label" style="color: var(--neon-rose);">YET TO BE ALLOTTED (NAMES IN WHITELABEL NOT ON CSCS)</span>
             <div class="kpi-num" id="stat-unallotted-count" style="color: var(--neon-rose);">0</div>
-            <span class="kpi-desc" id="stat-unallotted-desc">Investor names missing in CSCS</span>
+            <span class="kpi-desc" id="stat-unallotted-desc">0% pending allotment</span>
         </div>
 
         <div class="kpi-card c-allotted" id="kpi-card-matched" onclick="switchTab('matched')">
-            <span class="kpi-label">Successfully Allotted</span>
+            <span class="kpi-label">Successfully Allotted (Names in Both)</span>
             <div class="kpi-num" id="stat-matched-count" style="color: var(--neon-emerald);">0</div>
-            <span class="kpi-desc" id="stat-matched-pct">Matched in both files</span>
+            <span class="kpi-desc" id="stat-matched-pct">0% allotment rate</span>
         </div>
 
         <div class="kpi-card c-total-wl" onclick="switchTab('all-wl')">
@@ -786,7 +768,7 @@
                     📥 Download Yet To Be Allotted (Excel)
                 </button>
                 <button class="btn-glow btn-excel-green" onclick="exportAllAuditExcel()">
-                    📊 Download Complete Audit Report
+                    📊 Download Master Audit Report
                 </button>
             </div>
         </div>
@@ -808,7 +790,7 @@
 </main>
 
 <footer>
-    Dangote IPO Audit Tool &bull; Names Filter & Pending Allotment Finder &bull; 100% Client-side Processing
+    Dangote IPO Audit Tool &bull; Names Reconciliation & Pending Allotment Finder &bull; 100% Client-side Processing
 </footer>
 
 <div class="toast-banner" id="toast"></div>
@@ -928,22 +910,28 @@
         document.getElementById('btn-filter').disabled = !(app.wlData.length && app.cscsData.length);
     }
 
-    // Clean name for comparison: removes punctuation, multiple spaces, lowercase
-    function normalizeName(val, mode) {
-        if (!val) return '';
-        let s = String(val).trim();
-        if (mode === 'smart') {
-            s = s.toLowerCase()
-                 .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '')
-                 .replace(/\s+/g, ' ')
-                 .trim();
-        } else {
-            s = s.toUpperCase().trim();
-        }
-        return s;
+    // Common titles/honorifics to discard for accurate name matching
+    const TITLES = new Set(['mr', 'mrs', 'miss', 'ms', 'dr', 'prof', 'engr', 'chief', 'alhaji', 'alhaja', 'pastor', 'rev', 'barr', 'sir', 'madam', 'lady']);
+
+    function tokenizeName(val) {
+        if (!val) return [];
+        return String(val)
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ') // replace punctuation with space
+            .split(/\s+/)
+            .filter(w => w.length > 0 && !TITLES.has(w));
     }
 
-    function filterUnallottedNames() {
+    function getSortedTokensSignature(tokens) {
+        return [...tokens].sort().join(' ');
+    }
+
+    function getDirectCleanString(val) {
+        if (!val) return '';
+        return String(val).toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function executeNameAudit() {
         const wlN = document.getElementById('col-wl-name').value;
         const wlU = document.getElementById('col-wl-units').value;
         const cscsN = document.getElementById('col-cscs-name').value;
@@ -956,38 +944,115 @@
             return;
         }
 
-        // Map CSCS names
-        const cscsNameMap = new Map();
-        app.cscsData.forEach(row => {
+        // Build CSCS name database with multiple lookup indexing keys
+        const cscsExactMap = new Map();
+        const cscsSortedTokenMap = new Map();
+        const cscsTokenList = [];
+
+        app.cscsData.forEach((row, idx) => {
             const rawName = row[cscsN];
-            const clean = normalizeName(rawName, mode);
-            if (clean) {
-                if (!cscsNameMap.has(clean)) cscsNameMap.set(clean, []);
-                cscsNameMap.get(clean).push(row);
+            if (!rawName) return;
+
+            const strVal = String(rawName).trim();
+            const cleanStr = getDirectCleanString(strVal);
+            const tokens = tokenizeName(strVal);
+            const sortedKey = getSortedTokensSignature(tokens);
+
+            const record = { row, idx, rawName: strVal, tokens, cleanStr, sortedKey };
+
+            if (!cscsExactMap.has(cleanStr)) cscsExactMap.set(cleanStr, []);
+            cscsExactMap.get(cleanStr).push(record);
+
+            if (sortedKey) {
+                if (!cscsSortedTokenMap.has(sortedKey)) cscsSortedTokenMap.set(sortedKey, []);
+                cscsSortedTokenMap.get(sortedKey).push(record);
             }
+
+            cscsTokenList.push(record);
         });
 
         const unallotted = [];
         const matched = [];
 
-        app.wlData.forEach((wlRow, i) => {
+        app.wlData.forEach((wlRow, idx) => {
             const rawWlName = wlRow[wlN];
-            const cleanWlName = normalizeName(rawWlName, mode);
+            const strVal = rawWlName ? String(rawWlName).trim() : '';
             const units = wlU ? wlRow[wlU] : '-';
 
-            if (cleanWlName && cscsNameMap.has(cleanWlName)) {
-                const cscsRow = cscsNameMap.get(cleanWlName)[0];
-                matched.push({
-                    name: rawWlName,
-                    cscsName: cscsRow[cscsN] || rawWlName,
+            if (!strVal) {
+                unallotted.push({
+                    name: `[Blank Name] Row #${idx + 1}`,
                     unitsSubscribed: units,
-                    unitsAllotted: cscsU ? cscsRow[cscsU] : '-',
+                    status: 'YET TO BE ALLOTTED',
+                    reason: 'Name is empty in Whitelabel file',
+                    wlRow
+                });
+                return;
+            }
+
+            let foundMatch = null;
+
+            if (mode === 'strict') {
+                // Strict case-sensitive or exact string check
+                foundMatch = cscsTokenList.find(c => c.rawName.trim() === strVal);
+            } else if (mode === 'normalized') {
+                // Same word sequence, stripped punctuation and lowercase
+                const cleanWl = getDirectCleanString(strVal);
+                if (cscsExactMap.has(cleanWl)) {
+                    foundMatch = cscsExactMap.get(cleanWl)[0];
+                }
+            } else {
+                // SMART-WORDS (Default):
+                // 1. Direct clean match
+                const cleanWl = getDirectCleanString(strVal);
+                if (cscsExactMap.has(cleanWl)) {
+                    foundMatch = cscsExactMap.get(cleanWl)[0];
+                }
+
+                // 2. Word-order anagram match ("John Doe" == "Doe John")
+                const wlTokens = tokenizeName(strVal);
+                const wlSorted = getSortedTokensSignature(wlTokens);
+
+                if (!foundMatch && wlSorted && cscsSortedTokenMap.has(wlSorted)) {
+                    foundMatch = cscsSortedTokenMap.get(wlSorted)[0];
+                }
+
+                // 3. Multi-token subset match:
+                // If investor has 3 words ("Adewale Sunday Peters") and CSCS has ("Adewale Peters")
+                // Or CSCS has middle initial
+                if (!foundMatch && wlTokens.length >= 2) {
+                    const wlTokenSet = new Set(wlTokens);
+                    for (const candidate of cscsTokenList) {
+                        const cTokens = candidate.tokens;
+                        if (cTokens.length >= 2) {
+                            // Check token overlap
+                            const common = cTokens.filter(t => wlTokenSet.has(t));
+                            // If all candidate tokens are in WL, or at least 2 primary names match and overlap >= 75%
+                            if (common.length >= 2) {
+                                const minLen = Math.min(wlTokens.length, cTokens.length);
+                                if (common.length >= minLen) {
+                                    foundMatch = candidate;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (foundMatch) {
+                matched.push({
+                    name: strVal,
+                    cscsName: foundMatch.rawName,
+                    unitsSubscribed: units,
+                    unitsAllotted: cscsU ? (foundMatch.row[cscsU] || '-') : '-',
                     status: 'ALLOTTED',
-                    wlRow, cscsRow
+                    wlRow, 
+                    cscsRow: foundMatch.row
                 });
             } else {
                 unallotted.push({
-                    name: rawWlName || `Applicant Row #${i+1}`,
+                    name: strVal,
                     unitsSubscribed: units,
                     status: 'YET TO BE ALLOTTED',
                     reason: 'Name exists on Whitelabel but not found in CSCS Allotment file',
@@ -1005,7 +1070,7 @@
         document.getElementById('kpi-section').style.display = 'grid';
         document.getElementById('results-box').classList.add('active');
 
-        showToast(`Filtered: ${unallotted.length.toLocaleString()} names are yet to be allotted!`);
+        showToast(`Audited: ${unallotted.length.toLocaleString()} names are yet to be allotted!`);
     }
 
     function updateKPIs() {
@@ -1064,7 +1129,7 @@
                 { title: 'Investor Name (On Whitelabel)', key: 'name', highlight: true },
                 { title: 'Subscribed Units', key: 'unitsSubscribed', align: 'right', font: 'mono' },
                 { title: 'Allotment Status', render: () => '<span class="badge-status status-unallotted">YET TO BE ALLOTTED</span>' },
-                { title: 'Remarks', key: 'reason' }
+                { title: 'Audit Remarks', key: 'reason' }
             ];
             data = app.unallotted;
         } else if (app.activeTab === 'matched') {
@@ -1117,7 +1182,10 @@
                 const td = document.createElement('td');
                 if (c.align === 'right') td.classList.add('text-right');
                 if (c.font === 'mono') td.classList.add('font-mono');
-                if (c.highlight) td.style.color = '#ff80a0'; td.style.fontWeight = '700';
+                if (c.highlight) {
+                    td.style.color = '#ff80a0';
+                    td.style.fontWeight = '700';
+                }
 
                 if (c.key === '_sn') td.textContent = (i + 1).toLocaleString();
                 else if (c.render) td.innerHTML = c.render(row);
@@ -1142,7 +1210,7 @@
 
         const ws = XLSX.utils.json_to_sheet(exportData);
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "PENDING_ALLOTMENT_NAMES");
+        XLSX.utils.book_append_sheet(wb, ws, "YET_TO_BE_ALLOTTED_NAMES");
         XLSX.writeFile(wb, `Dangote_IPO_Yet_To_Be_Allotted_Names_${new Date().toISOString().slice(0,10)}.xlsx`);
         showToast('Downloaded Unallotted Names Excel!');
     }
