@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dangote IPO Allotment & Subscription Matcher</title>
+    <!-- SheetJS for Excel Reading and Writing -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: rgba(18, 24, 38, 0.75);
+            --bg-card-border: rgba(255, 255, 255, 0.1);
+            --neon-emerald: #00ff88;
+            --neon-cyan: #00e5ff;
+            --neon-purple: #a855f7;
+            --neon-amber: #ffb703;
+            --neon-rose: #ff0055;
+            --neon-gradient: linear-gradient(135deg, #00ff88 0%, #00e5ff 50%, #7c3aed 100%);
+            --fire-gradient: linear-gradient(135deg, #ff0055 0%, #ff5400 50%, #ffbd00 100%);
+            --purple-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-glow: 0 0 25px rgba(0, 229, 255, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 255, 136, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(0, 229, 255, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.12) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Top Header */
+        header {
+            position: relative;
+            padding: 30px 24px;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .header-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(0, 255, 136, 0.12);
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--neon-emerald);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+            margin-bottom: 8px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--neon-emerald);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.7); }
+            50% { transform: scale(1.3); opacity: 0.8; box-shadow: 0 0 12px 4px rgba(0, 255, 136, 0.4); }
+        }
+
+        h1.title-glow {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #00ff88 40%, #00e5ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 35px rgba(0, 229, 255, 0.3);
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .live-tag {
+            background: linear-gradient(135deg, #ff0055, #ff5400);
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        main {
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px 24px;
+            flex: 1;
+        }
+
+        /* Flashy Cards */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--bg-card-border);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            padding: 26px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--neon-gradient);
+            opacity: 0.8;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 229, 255, 0.4);
+            box-shadow: 0 16px 50px rgba(0, 229, 255, 0.15);
+        }
+
+        /* Upload Section */
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 26px;
+            margin-bottom: 28px;
+        }
+
+        .card-header-styled {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .card-title-text {
+            font-size: 19px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill-badge {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 12px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .pill-wl {
+            background: rgba(255, 183, 3, 0.15);
+            color: #ffbd00;
+            border: 1px solid rgba(255, 183, 3, 0.4);
+            box-shadow: 0 0 15px rgba(255, 183, 3, 0.2);
+        }
+
+        .pill-cscs {
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+        }
+
+        /* Dropzone */
+        .dropzone-box {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .dropzone-box:hover, .dropzone-box.dragover {
+            border-color: var(--neon-emerald);
+            background: rgba(0, 255, 136, 0.05);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.2);
+        }
+
+        .dropzone-box input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .dz-icon-wrap {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dz-text-main {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .dz-subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .file-loaded-pill {
+            margin-top: 16px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--neon-emerald);
+            padding: 12px 18px;
+            border-radius: 12px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+        }
+
+        .file-loaded-pill.active {
+            display: flex;
+        }
+
+        .file-loaded-pill span {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--neon-emerald);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-loaded-pill strong {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0, 255, 136, 0.2);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        select.custom-select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #f1f5f9;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        select.custom-select:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        /* Action Toolbar */
+        .action-banner {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(30, 41, 59, 0.95));
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            border-radius: 20px;
+            padding: 22px 28px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(0, 229, 255, 0.1);
+        }
+
+        .radio-chip-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .radio-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .radio-chip:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .radio-chip input[type="radio"]:checked + span {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        /* Buttons with high energy gradients */
+        .btn-glow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-neon-action {
+            background: linear-gradient(135deg, #00ff88 0%, #00e5ff 100%);
+            color: #051410;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4), 0 4px 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .btn-neon-action:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 35px rgba(0, 255, 136, 0.6), 0 6px 20px rgba(0, 229, 255, 0.5);
+        }
+
+        .btn-neon-action:disabled {
+            background: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f1f5f9;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-excel-glow {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-excel-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+        }
+
+        .btn-purple-glow {
+            background: var(--purple-gradient);
+            color: white;
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-purple-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.6);
+        }
+
+        /* KPI Dashboard Stats Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: rgba(18, 24, 38, 0.85);
+            border-radius: 18px;
+            padding: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+        }
+
+        .kpi-card.c-wl::after { background: var(--neon-amber); }
+        .kpi-card.c-cscs::after { background: var(--neon-cyan); }
+        .kpi-card.c-match::after { background: var(--neon-emerald); }
+        .kpi-card.c-unallot::after { background: var(--neon-rose); }
+        .kpi-card.c-unreg::after { background: var(--neon-purple); }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .kpi-card.active-card {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.25);
+            background: rgba(25, 33, 52, 0.95);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .kpi-num {
+            font-size: 32px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 8px 0;
+            color: #fff;
+        }
+
+        .kpi-desc {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        /* Results & Table Section */
+        .results-box {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .results-box.active {
+            display: block;
+        }
+
+        .tabs-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(10, 14, 23, 0.7);
+            padding: 6px 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn-styled {
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn-styled:hover {
+            color: #fff;
+        }
+
+        .tab-btn-styled.active {
+            color: var(--neon-cyan);
+            border-bottom-color: var(--neon-cyan);
+            text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+        }
+
+        .badge-bubble {
+            background: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .tab-btn-styled.active .badge-bubble {
+            background: rgba(0, 229, 255, 0.2);
+            color: var(--neon-cyan);
+        }
+
+        .table-search-row {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.01);
+            flex-wrap: wrap;
+        }
+
+        .search-input-field {
+            max-width: 420px;
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .search-input-field:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .table-scroll-container {
+            width: 100%;
+            overflow-x: auto;
+            max-height: 600px;
+        }
+
+        table.futuristic-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        table.futuristic-table thead {
+            background: #0a0f1d;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        table.futuristic-table th {
+            padding: 14px 18px;
+            font-weight: 700;
+            color: #94a3b8;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        table.futuristic-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+
+        table.futuristic-table tbody tr:hover {
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .status-allotted {
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--neon-emerald);
+            border: 1px solid rgba(0, 255, 136, 0.4);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .status-missed {
+            background: rgba(255, 0, 85, 0.15);
+            color: var(--neon-rose);
+            border: 1px solid rgba(255, 0, 85, 0.4);
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        }
+
+        .status-external {
+            background: rgba(255, 183, 3, 0.15);
+            color: var(--neon-amber);
+            border: 1px solid rgba(255, 183, 3, 0.4);
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #64748b;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(10, 14, 23, 0.8);
+        }
+
+        /* Toast notification */
+        .toast-banner {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid var(--neon-cyan);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.3);
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            z-index: 1000;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div>
+            <div class="brand-badge">
+                <span class="pulse-dot"></span>
+                DANGOTE CEMENT & PETROLEUM IPO ENGINE
+            </div>
+            <h1 class="title-glow">IPO Allotment & Subscription Matcher</h1>
+            <p class="header-subtitle">High-speed audit filter: Whitelabel Applicants vs. Official CSCS Allotment Registry</p>
+        </div>
+        <div class="live-tag">
+            ⚡ ACTIVE RECONCILIATION
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Upload Section -->
+    <div class="upload-grid">
+        <!-- Card 1: Whitelabel -->
+        <div class="glass-card" id="card-wl">
+            <div class="card-header-styled">
+                <div class="card-title-text">
+                    <span>1. Whitelabel Subscriptions</span>
+                </div>
+                <span class="pill-badge pill-wl">PORTAL APPLICANTS</span>
+            </div>
+
+            <div class="dropzone-box" id="drop-wl">
+                <input type="file" id="file-wl" accept=".xlsx, .xls, .csv">
+                <div class="dz-icon-wrap" style="color: #ffb703;">📥</div>
+                <div class="dz-text-main">Click or Drop Whitelabel Excel / CSV</div>
+                <div class="dz-subtext">List of investors who placed orders on the platform</div>
+            </div>
+
+            <div class="file-loaded-pill" id="status-wl">
+                <span id="name-wl">file.xlsx</span>
+                <strong id="count-wl">0 rows</strong>
+            </div>
+
+            <div id="colbox-wl" style="display: none; margin-top: 16px;">
+                <div style="margin-bottom: 12px;">
+                    <label class="field-label">Identifier (CHN / CSCS / Phone / ID)</label>
+                    <select id="col-wl-key" class="custom-select"></select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label class="field-label">Investor Name Column</label>
+                        <select id="col-wl-name" class="custom-select"></select>
+                    </div>
+                    <div>
+                        <label class="field-label">Subscribed Units / Shares</label>
+                        <select id="col-wl-units" class="custom-select"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: CSCS Allotment -->
+        <div class="glass-card" id="card-cscs">
+            <div class="card-header-styled">
+                <div class="card-title-text">
+                    <span>2. CSCS Allotment File</span>
+                </div>
+                <span class="pill-badge pill-cscs">OFFICIAL CSCS ALLOTMENTS</span>
+            </div>
+
+            <div class="dropzone-box" id="drop-cscs">
+                <input type="file" id="file-cscs" accept=".xlsx, .xls, .csv">
+                <div class="dz-icon-wrap" style="color: #00e5ff;">📋</div>
+                <div class="dz-text-main">Click or Drop CSCS Excel / CSV</div>
+                <div class="dz-subtext">Official allottee master list from CSCS registrar</div>
+            </div>
+
+            <div class="file-loaded-pill" id="status-cscs">
+                <span id="name-cscs">file.xlsx</span>
+                <strong id="count-cscs">0 rows</strong>
+            </div>
+
+            <div id="colbox-cscs" style="display: none; margin-top: 16px;">
+                <div style="margin-bottom: 12px;">
+                    <label class="field-label">Identifier (CHN / CSCS Account No / ID)</label>
+                    <select id="col-cscs-key" class="custom-select"></select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label class="field-label">Allottee Name Column</label>
+                        <select id="col-cscs-name" class="custom-select"></select>
+                    </div>
+                    <div>
+                        <label class="field-label">Allotted Units</label>
+                        <select id="col-cscs-units" class="custom-select"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Configuration & Actions -->
+    <div class="action-banner">
+        <div>
+            <div style="font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px; text-transform: uppercase;">
+                Matching Algorithm Mode:
+            </div>
+            <div class="radio-chip-group">
+                <label class="radio-chip">
+                    <input type="radio" name="matchMode" value="exact" checked>
+                    <span>Exact Match (Alpha-numeric key)</span>
+                </label>
+                <label class="radio-chip">
+                    <input type="radio" name="matchMode" value="fuzzy">
+                    <span>Fuzzy Match (Strips leading zeros & spaces)</span>
+                </label>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="btn-glow btn-glass" onclick="location.reload()">
+                🔄 Reset
+            </button>
+            <button class="btn-glow btn-neon-action" id="btn-reconcile" onclick="runMatching()" disabled>
+                ⚡ Filter & Reconcile
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Dashboard Cards -->
+    <div class="kpi-row" id="kpi-section" style="display: none;">
+        <div class="kpi-card c-wl" onclick="switchFilterTab('all-wl')">
+            <span class="kpi-label">Whitelabel Applicants</span>
+            <div class="kpi-num" id="stat-wl-total" style="color: var(--neon-amber);">0</div>
+            <span class="kpi-desc">Total orders registered</span>
+        </div>
+
+        <div class="kpi-card c-cscs" onclick="switchFilterTab('all-cscs')">
+            <span class="kpi-label">CSCS Allottees</span>
+            <div class="kpi-num" id="stat-cscs-total" style="color: var(--neon-cyan);">0</div>
+            <span class="kpi-desc">Total confirmed in CSCS</span>
+        </div>
+
+        <div class="kpi-card c-match active-card" id="kpi-card-matched" onclick="switchFilterTab('matched')">
+            <span class="kpi-label">Subscribed & Allotted</span>
+            <div class="kpi-num" id="stat-matched-count" style="color: var(--neon-emerald);">0</div>
+            <span class="kpi-desc" id="stat-matched-pct">0% success rate</span>
+        </div>
+
+        <div class="kpi-card c-unallot" id="kpi-card-unallotted" onclick="switchFilterTab('unallotted')">
+            <span class="kpi-label">Subscribed BUT NOT Allotted</span>
+            <div class="kpi-num" id="stat-unallotted-count" style="color: var(--neon-rose);">0</div>
+            <span class="kpi-desc">Missing in CSCS</span>
+        </div>
+
+        <div class="kpi-card c-unreg" id="kpi-card-unreg" onclick="switchFilterTab('unregistered')">
+            <span class="kpi-label">Allotted External</span>
+            <div class="kpi-num" id="stat-unregistered-count" style="color: var(--neon-purple);">0</div>
+            <span class="kpi-desc">In CSCS, not in Whitelabel</span>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-box" id="results-box">
+        <div class="tabs-header-bar">
+            <div style="display: flex;">
+                <button class="tab-btn-styled active" id="tab-btn-matched" onclick="switchFilterTab('matched')">
+                    ✅ Subscribed & Allotted <span class="badge-bubble" id="badge-matched">0</span>
+                </button>
+                <button class="tab-btn-styled" id="tab-btn-unallotted" onclick="switchFilterTab('unallotted')">
+                    ❌ Subscribed BUT NOT Allotted <span class="badge-bubble" id="badge-unallotted">0</span>
+                </button>
+                <button class="tab-btn-styled" id="tab-btn-unregistered" onclick="switchFilterTab('unregistered')">
+                    ⚠️ Not In Whitelabel <span class="badge-bubble" id="badge-unregistered">0</span>
+                </button>
+                <button class="tab-btn-styled" id="tab-btn-all-wl" onclick="switchFilterTab('all-wl')">
+                    📑 All Whitelabel <span class="badge-bubble" id="badge-all-wl">0</span>
+                </button>
+                <button class="tab-btn-styled" id="tab-btn-all-cscs" onclick="switchFilterTab('all-cscs')">
+                    📋 All CSCS <span class="badge-bubble" id="badge-all-cscs">0</span>
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 10px; padding: 8px 0;">
+                <button class="btn-glow btn-excel-glow" onclick="exportCurrentView()">
+                    📥 Export Current Tab
+                </button>
+                <button class="btn-glow btn-purple-glow" onclick="exportMasterWorkbook()">
+                    📊 Master 4-in-1 Report
+                </button>
+            </div>
+        </div>
+
+        <div class="table-search-row">
+            <input type="text" id="filter-search" class="search-input-field" placeholder="Search investor name, CHN, CSCS or ID..." oninput="handleSearch()">
+            <div style="font-size: 13px; color: var(--text-muted);" id="row-count-display">
+                Showing 0 records
+            </div>
+        </div>
+
+        <div class="table-scroll-container">
+            <table class="futuristic-table">
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer>
+    Dangote IPO Audit Portal &bull; Designed for Whitelabel vs. CSCS Allotment Reconciliation &bull; 100% Client-side Processing
+</footer>
+
+<div class="toast-banner" id="toast"></div>
+
+<script>
+    const app = {
+        wlData: [],
+        cscsData: [],
+        wlHeaders: [],
+        cscsHeaders: [],
+        matched: [],
+        unallotted: [],
+        unregistered: [],
+        activeTab: 'matched',
+        searchQuery: ''
+    };
+
+    setupDrop('file-wl', 'drop-wl', f => processFile(f, 'wl'));
+    setupDrop('file-cscs', 'drop-cscs', f => processFile(f, 'cscs'));
+
+    function setupDrop(inputId, dropId, cb) {
+        const input = document.getElementById(inputId);
+        const drop = document.getElementById(dropId);
+
+        input.addEventListener('change', e => {
+            if (e.target.files.length) cb(e.target.files[0]);
+        });
+
+        drop.addEventListener('dragover', e => {
+            e.preventDefault();
+            drop.classList.add('dragover');
+        });
+
+        drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+
+        drop.addEventListener('drop', e => {
+            e.preventDefault();
+            drop.classList.remove('dragover');
+            if (e.dataTransfer.files.length) cb(e.dataTransfer.files[0]);
+        });
+    }
+
+    function processFile(file, type) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const wb = XLSX.read(data, { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                const json = XLSX.utils.sheet_to_json(ws, { defval: "" });
+
+                if (!json.length) {
+                    alert(`Selected ${type} file is empty.`);
+                    return;
+                }
+
+                const headers = Object.keys(json[0]);
+
+                if (type === 'wl') {
+                    app.wlData = json;
+                    app.wlHeaders = headers;
+                    document.getElementById('name-wl').textContent = file.name;
+                    document.getElementById('count-wl').textContent = `${json.length.toLocaleString()} rows`;
+                    document.getElementById('status-wl').classList.add('active');
+                    populateSelects('wl', headers);
+                    document.getElementById('colbox-wl').style.display = 'block';
+                } else {
+                    app.cscsData = json;
+                    app.cscsHeaders = headers;
+                    document.getElementById('name-cscs').textContent = file.name;
+                    document.getElementById('count-cscs').textContent = `${json.length.toLocaleString()} rows`;
+                    document.getElementById('status-cscs').classList.add('active');
+                    populateSelects('cscs', headers);
+                    document.getElementById('colbox-cscs').style.display = 'block';
+                }
+
+                autoGuessColumns(type, headers);
+                checkReady();
+                showToast(`Loaded ${file.name} successfully!`);
+            } catch (err) {
+                alert('Error parsing Excel: ' + err.message);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    function populateSelects(prefix, headers) {
+        const k = document.getElementById(`col-${prefix}-key`);
+        const n = document.getElementById(`col-${prefix}-name`);
+        const u = document.getElementById(`col-${prefix}-units`);
+
+        k.innerHTML = '';
+        n.innerHTML = '<option value="">-- None / Skip --</option>';
+        u.innerHTML = '<option value="">-- None / Skip --</option>';
+
+        headers.forEach(h => {
+            k.add(new Option(h, h));
+            n.add(new Option(h, h));
+            u.add(new Option(h, h));
+        });
+    }
+
+    function autoGuessColumns(prefix, headers) {
+        const k = document.getElementById(`col-${prefix}-key`);
+        const n = document.getElementById(`col-${prefix}-name`);
+        const u = document.getElementById(`col-${prefix}-units`);
+
+        const keys = ['chn', 'cscs', 'account', 'investor_id', 'id', 'phone', 'bvn', 'member_code', 'reference'];
+        const names = ['name', 'full_name', 'fullname', 'investor_name', 'applicant', 'shareholder', 'allottee'];
+        const units = ['units', 'shares', 'applied', 'allotted', 'allotment', 'quantity', 'qty', 'amount'];
+
+        for (let h of headers) {
+            let l = h.toLowerCase().trim();
+            if (keys.some(x => l.includes(x))) { k.value = h; break; }
+        }
+        for (let h of headers) {
+            let l = h.toLowerCase().trim();
+            if (names.some(x => l.includes(x))) { n.value = h; break; }
+        }
+        for (let h of headers) {
+            let l = h.toLowerCase().trim();
+            if (units.some(x => l.includes(x))) { u.value = h; break; }
+        }
+    }
+
+    function checkReady() {
+        document.getElementById('btn-reconcile').disabled = !(app.wlData.length && app.cscsData.length);
+    }
+
+    function cleanKey(val, mode) {
+        if (!val) return '';
+        let s = String(val).trim();
+        if (mode === 'fuzzy') {
+            s = s.replace(/[^a-zA-Z0-9]/g, '').toLowerCase().replace(/^0+/, '');
+        } else {
+            s = s.replace(/\s+/g, ' ').toUpperCase();
+        }
+        return s;
+    }
+
+    function runMatching() {
+        const wlK = document.getElementById('col-wl-key').value;
+        const wlN = document.getElementById('col-wl-name').value;
+        const wlU = document.getElementById('col-wl-units').value;
+
+        const cscsK = document.getElementById('col-cscs-key').value;
+        const cscsN = document.getElementById('col-cscs-name').value;
+        const cscsU = document.getElementById('col-cscs-units').value;
+
+        const mode = document.querySelector('input[name="matchMode"]:checked').value;
+
+        const cscsMap = new Map();
+        const cscsMatchedSet = new Set();
+
+        app.cscsData.forEach((row, i) => {
+            const ck = cleanKey(row[cscsK], mode);
+            if (ck) {
+                if (!cscsMap.has(ck)) cscsMap.set(ck, []);
+                cscsMap.get(ck).push(row);
+            }
+        });
+
+        const matched = [];
+        const unallotted = [];
+
+        app.wlData.forEach((wlRow, idx) => {
+            const rawK = wlRow[wlK];
+            const ck = cleanKey(rawK, mode);
+            const name = wlN ? wlRow[wlN] : 'N/A';
+            const units = wlU ? wlRow[wlU] : '-';
+
+            if (ck && cscsMap.has(ck)) {
+                cscsMatchedSet.add(ck);
+                const cscsRow = cscsMap.get(ck)[0];
+                matched.push({
+                    key: rawK,
+                    name: name,
+                    cscsName: cscsN ? cscsRow[cscsN] : 'N/A',
+                    unitsSubscribed: units,
+                    unitsAllotted: cscsU ? cscsRow[cscsU] : '-',
+                    status: 'ALLOTTED',
+                    wlRow, cscsRow
+                });
+            } else {
+                unallotted.push({
+                    key: rawK || 'N/A',
+                    name: name,
+                    unitsSubscribed: units,
+                    status: 'NOT ALLOTTED',
+                    reason: 'Not found in CSCS Allotment file',
+                    wlRow
+                });
+            }
+        });
+
+        const unregistered = [];
+        app.cscsData.forEach(row => {
+            const rawK = row[cscsK];
+            const ck = cleanKey(rawK, mode);
+            if (!ck || !cscsMatchedSet.has(ck)) {
+                unregistered.push({
+                    key: rawK || 'N/A',
+                    name: cscsN ? row[cscsN] : 'N/A',
+                    unitsAllotted: cscsU ? row[cscsU] : '-',
+                    status: 'NOT IN WHITELABEL',
+                    reason: 'Present in CSCS but absent from Whitelabel subscriptions',
+                    cscsRow: row
+                });
+            }
+        });
+
+        app.matched = matched;
+        app.unallotted = unallotted;
+        app.unregistered = unregistered;
+
+        updateKPIs();
+        switchFilterTab('matched');
+
+        document.getElementById('kpi-section').style.display = 'grid';
+        document.getElementById('results-box').classList.add('active');
+
+        showToast(`Reconciliation complete! Matched: ${matched.length.toLocaleString()}`);
+    }
+
+    function updateKPIs() {
+        const wlTot = app.wlData.length;
+        const cscsTot = app.cscsData.length;
+        const mCount = app.matched.length;
+        const uCount = app.unallotted.length;
+        const rCount = app.unregistered.length;
+
+        document.getElementById('stat-wl-total').textContent = wlTot.toLocaleString();
+        document.getElementById('stat-cscs-total').textContent = cscsTot.toLocaleString();
+        document.getElementById('stat-matched-count').textContent = mCount.toLocaleString();
+        document.getElementById('stat-unallotted-count').textContent = uCount.toLocaleString();
+        document.getElementById('stat-unregistered-count').textContent = rCount.toLocaleString();
+
+        const pct = wlTot > 0 ? ((mCount / wlTot) * 100).toFixed(1) : 0;
+        document.getElementById('stat-matched-pct').textContent = `${pct}% of subscribers allotted`;
+
+        document.getElementById('badge-matched').textContent = mCount.toLocaleString();
+        document.getElementById('badge-unallotted').textContent = uCount.toLocaleString();
+        document.getElementById('badge-unregistered').textContent = rCount.toLocaleString();
+        document.getElementById('badge-all-wl').textContent = wlTot.toLocaleString();
+        document.getElementById('badge-all-cscs').textContent = cscsTot.toLocaleString();
+    }
+
+    function switchFilterTab(tab) {
+        app.activeTab = tab;
+        document.querySelectorAll('.tab-btn-styled').forEach(b => b.classList.remove('active'));
+        const btn = document.getElementById(`tab-btn-${tab}`);
+        if (btn) btn.classList.add('active');
+
+        document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active-card'));
+        if (tab === 'matched') document.getElementById('kpi-card-matched')?.classList.add('active-card');
+        if (tab === 'unallotted') document.getElementById('kpi-card-unallotted')?.classList.add('active-card');
+        if (tab === 'unregistered') document.getElementById('kpi-card-unreg')?.classList.add('active-card');
+
+        renderTable();
+    }
+
+    function handleSearch() {
+        app.searchQuery = document.getElementById('filter-search').value.toLowerCase().trim();
+        renderTable();
+    }
+
+    function renderTable() {
+        const head = document.getElementById('table-head');
+        const body = document.getElementById('table-body');
+        const countDisplay = document.getElementById('row-count-display');
+
+        head.innerHTML = '';
+        body.innerHTML = '';
+
+        let data = [];
+        let cols = [];
+
+        if (app.activeTab === 'matched') {
+            cols = [
+                { title: 'S/N', key: '_sn' },
+                { title: 'Identifier (CHN/ID)', key: 'key', font: 'mono' },
+                { title: 'Subscriber Name (Whitelabel)', key: 'name' },
+                { title: 'CSCS Registered Name', key: 'cscsName' },
+                { title: 'Units Subscribed', key: 'unitsSubscribed', align: 'right', font: 'mono' },
+                { title: 'Units Allotted (CSCS)', key: 'unitsAllotted', align: 'right', font: 'mono' },
+                { title: 'Status', render: () => '<span class="badge-status status-allotted">ALLOTTED</span>' }
+            ];
+            data = app.matched;
+        } else if (app.activeTab === 'unallotted') {
+            cols = [
+                { title: 'S/N', key: '_sn' },
+                { title: 'Identifier (CHN/ID)', key: 'key', font: 'mono' },
+                { title: 'Subscriber Name', key: 'name' },
+                { title: 'Units Subscribed', key: 'unitsSubscribed', align: 'right', font: 'mono' },
+                { title: 'Status', render: () => '<span class="badge-status status-missed">NOT ALLOTTED</span>' },
+                { title: 'Audit Note', key: 'reason' }
+            ];
+            data = app.unallotted;
+        } else if (app.activeTab === 'unregistered') {
+            cols = [
+                { title: 'S/N', key: '_sn' },
+                { title: 'CSCS Identifier', key: 'key', font: 'mono' },
+                { title: 'CSCS Allottee Name', key: 'name' },
+                { title: 'Units Allotted', key: 'unitsAllotted', align: 'right', font: 'mono' },
+                { title: 'Status', render: () => '<span class="badge-status status-external">EXTERNAL</span>' },
+                { title: 'Audit Note', key: 'reason' }
+            ];
+            data = app.unregistered;
+        } else if (app.activeTab === 'all-wl') {
+            const h = app.wlHeaders.slice(0, 7);
+            cols = [{ title: 'S/N', key: '_sn' }].concat(h.map(x => ({ title: x, key: x })));
+            data = app.wlData;
+        } else if (app.activeTab === 'all-cscs') {
+            const h = app.cscsHeaders.slice(0, 7);
+            cols = [{ title: 'S/N', key: '_sn' }].concat(h.map(x => ({ title: x, key: x })));
+            data = app.cscsData;
+        }
+
+        let filtered = data;
+        if (app.searchQuery) {
+            filtered = data.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(app.searchQuery)));
+        }
+
+        countDisplay.textContent = `Showing ${filtered.length.toLocaleString()} of ${data.length.toLocaleString()} records`;
+
+        const trH = document.createElement('tr');
+        cols.forEach(c => {
+            const th = document.createElement('th');
+            th.textContent = c.title;
+            if (c.align === 'right') th.className = 'text-right';
+            trH.appendChild(th);
+        });
+        head.appendChild(trH);
+
+        if (!filtered.length) {
+            body.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center; padding: 40px; color: var(--text-muted);">No records found.</td></tr>`;
+            return;
+        }
+
+        const limit = Math.min(filtered.length, 500);
+        for (let i = 0; i < limit; i++) {
+            const row = filtered[i];
+            const tr = document.createElement('tr');
+
+            cols.forEach(c => {
+                const td = document.createElement('td');
+                if (c.align === 'right') td.classList.add('text-right');
+                if (c.font === 'mono') td.classList.add('font-mono');
+
+                if (c.key === '_sn') td.textContent = (i + 1).toLocaleString();
+                else if (c.render) td.innerHTML = c.render(row);
+                else td.textContent = row[c.key] !== undefined ? row[c.key] : '-';
+
+                tr.appendChild(td);
+            });
+            body.appendChild(tr);
+        }
+    }
+
+    function exportCurrentView() {
+        let exportData = [];
+        if (app.activeTab === 'matched') exportData = app.matched;
+        else if (app.activeTab === 'unallotted') exportData = app.unallotted;
+        else if (app.activeTab === 'unregistered') exportData = app.unregistered;
+        else if (app.activeTab === 'all-wl') exportData = app.wlData;
+        else if (app.activeTab === 'all-cscs') exportData = app.cscsData;
+
+        if (!exportData.length) return alert('No data to export.');
+        const ws = XLSX.utils.json_to_sheet(exportData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, app.activeTab.toUpperCase());
+        XLSX.writeFile(wb, `Dangote_IPO_${app.activeTab}.xlsx`);
+        showToast('Exported Excel file successfully!');
+    }
+
+    function exportMasterWorkbook() {
+        if (!app.matched.length && !app.unallotted.length) return alert('Run reconciliation first.');
+        const wb = XLSX.utils.book_new();
+
+        const summary = [
+            { "Metric": "Whitelabel Subscriptions", "Count": app.wlData.length },
+            { "Metric": "CSCS Allotments", "Count": app.cscsData.length },
+            { "Metric": "Subscribed & Allotted (Matched)", "Count": app.matched.length },
+            { "Metric": "Subscribed BUT Not Allotted", "Count": app.unallotted.length },
+            { "Metric": "Allotted BUT Not In Whitelabel", "Count": app.unregistered.length },
+            { "Metric": "Timestamp", "Count": new Date().toLocaleString() }
+        ];
+
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "0_AUDIT_SUMMARY");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(app.matched), "1_ALLOTTED_MATCHED");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(app.unallotted), "2_NOT_ALLOTTED");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(app.unregistered), "3_NOT_IN_WHITELABEL");
+
+        XLSX.writeFile(wb, `Dangote_IPO_Master_Audit_Report_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast('Downloaded Master Audit Report!');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 3000);
+    }
+</script>
+
+</body>
+</html>
